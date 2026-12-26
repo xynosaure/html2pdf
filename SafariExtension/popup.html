@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML2PDF pour Safari</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <img src="icons/icon-48.png" alt="HTML2PDF" class="logo" width="32" height="32">
+      <div class="header-text">
+        <h1>HTML2PDF</h1>
+        <p class="subtitle">Export HTML &amp; PDF vectoriel</p>
+      </div>
+    </header>
+
+    <section class="page-info" aria-live="polite">
+      <div class="page-title" id="pageTitle">Analyse de l’onglet actif…</div>
+      <div class="page-meta" id="pageMeta">Chargement des informations…</div>
+    </section>
+
+    <main class="actions">
+      <button id="btnSendToApp" class="btn btn-primary" type="button">
+        <span class="btn-icon" aria-hidden="true">⚡</span>
+        <span class="btn-content">
+          <span class="btn-title">Envoyer à HTML2PDF.app</span>
+          <span class="btn-desc">Convertir l’onglet actif en PDF en un clic</span>
+        </span>
+      </button>
+
+      <button id="btnSaveHtml" class="btn btn-secondary" type="button">
+        <span class="btn-icon" aria-hidden="true">💾</span>
+        <span class="btn-content">
+          <span class="btn-title">Enregistrer la page HTML pour HTML2PDF</span>
+          <span class="btn-desc">DOM complet + feuilles de style &amp; polices</span>
+        </span>
+      </button>
+
+      <button id="btnPrintSlides" class="btn btn-secondary" type="button">
+        <span class="btn-icon" aria-hidden="true">🖨️</span>
+        <span class="btn-content">
+          <span class="btn-title">Imprimer en PDF (format diapositives)</span>
+          <span class="btn-desc">Détecte @page / .page et lance l’impression</span>
+        </span>
+      </button>
+    </main>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+    <footer class="footer">
+      <span>Nécessite <strong>HTML2PDF.app</strong> pour l’envoi direct</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bookmarklets Safari — HTML2PDF</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --secondary: #0f766e;
+      --secondary-dark: #115e59;
+      --code-bg: #eef2f7;
+      --tip-bg: #eff6ff;
+      --tip-border: #bfdbfe;
+      --tip-text: #1e3a8a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111318;
+        --card: #1b1f29;
+        --border: rgba(255, 255, 255, 0.1);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #3b82f6;
+        --accent-dark: #2563eb;
+        --secondary: #14b8a6;
+        --secondary-dark: #0d9488;
+        --code-bg: #11151d;
+        --tip-bg: rgba(59, 130, 246, 0.14);
+        --tip-border: rgba(59, 130, 246, 0.35);
+        --tip-text: #bfdbfe;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 36px 20px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .drag-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+
+    .bookmarklet {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      color: #ffffff;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .bookmarklet:active { cursor: grabbing; transform: scale(0.98); }
+    .bookmarklet-primary { background: var(--accent); }
+    .bookmarklet-primary:hover { background: var(--accent-dark); }
+    .bookmarklet-secondary { background: var(--secondary); }
+    .bookmarklet-secondary:hover { background: var(--secondary-dark); }
+
+    .drag-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--code-bg); }
+
+    .steps {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+
+    .steps h2 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .steps ol {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .tip {
+      background: var(--tip-bg);
+      border: 1px solid var(--tip-border);
+      color: var(--tip-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="badge">Safari • Sans Xcode</span>
+      <h1>Intégration Safari en un clic pour HTML2PDF</h1>
+      <p class="lead">
+        Glissez l’un des boutons ci-dessous directement dans la <strong>barre des favoris</strong> de Safari
+        (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd> pour l’afficher). Aucune compilation Xcode n’est requise.
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>1. Conversion directe via HTML2PDF.app</h2>
+        <p>
+          Déclenche immédiatement la capture de l’onglet Safari actif dans <code>HTML2PDF.app</code>
+          via le schéma <code>html2pdf://capture-safari</code> pour produire un PDF vectoriel en un clic.
+        </p>
+        <div class="drag-zone">
+          <a
+            id="bmApp"
+            class="bookmarklet bookmarklet-primary"
+            href="javascript:void(location.href='html2pdf://capture-safari')"
+            title="Glissez ce bouton dans la barre des favoris de Safari"
+          >→ HTML → PDF</a>
+          <span class="drag-hint">↑ Glissez-déposez ce bouton dans la barre des favoris</span>
+        </div>
+        <div class="card-footer">
+          <span class="drag-hint">Requiert <code>HTML2PDF.app</code> + Apple Events JS</span>
+          <button class="copy-btn" type="button" data-copy="bmApp">Copier le code</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>2. Télécharger le HTML complet</h2>
+        <p>
+          Sérialise le DOM complet de la page courante (en intégrant les feuilles CSS de même origine,
+          <code>@font-face</code> et <code>@page</code>) et télécharge un fichier <code>.html</code> autonome prêt à glisser dans <code>HTML2PDF.app</code>.
+        </p>
+        <div class="drag-zone">
+          <a
+            id="bmDownload"
+            class="bookmarklet bookmarklet-secondary"
+            href="javascript:(function(){try{var c=document.documentElement.cloneNode(true),h=c.querySelector('head')||c.insertBefore(document.createElement('head'),c.firstChild);if(!h.querySelector('base')&&/^https?:/i.test(location.href)){var b=document.createElement('base');b.setAttribute('href',location.href);h.insertBefore(b,h.firstChild);}var seen={};Array.prototype.forEach.call(document.styleSheets,function(s){if(!s.ownerNode||s.ownerNode.tagName!=='LINK')return;try{var r=s.cssRules;if(!r||!r.length)return;var css=Array.prototype.map.call(r,function(x){return x.cssText;}).join('\n');if(css.trim()){var st=document.createElement('style');st.setAttribute('data-html2pdf-inlined',s.href||'css');st.textContent=css;h.appendChild(st);if(s.href)seen[s.href]=1;}}catch(e){}});Array.prototype.forEach.call(c.querySelectorAll('link[rel=stylesheet]'),function(l){try{var u=new URL(l.getAttribute('href')||'',location.href).href;if(seen[u])l.remove();}catch(e){}});var dt='<!DOCTYPE html>';if(document.doctype){var d=document.doctype;dt='<!DOCTYPE '+d.name+(d.publicId?' PUBLIC \x22'+d.publicId+'\x22':'')+(!d.publicId&&d.systemId?' SYSTEM':'')+(d.systemId?' \x22'+d.systemId+'\x22':'')+'>';}var html=dt+'\n'+c.outerHTML;var name=((document.title||'page-safari').replace(/[\/\\:*?\x22<>|]/g,' - ').replace(/\s+/g,' ').trim().slice(0,140)||'page-safari')+'.html';var blob=new Blob([html],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},3000);}catch(err){alert('HTML2PDF : impossible de t\u00e9l\u00e9charger la page ('+(err.message||err)+')');}})();"
+            title="Glissez ce bouton dans la barre des favoris de Safari"
+          >Télécharger HTML complet</a>
+          <span class="drag-hint">↑ Glissez-déposez ce bouton dans la barre des favoris</span>
+        </div>
+        <div class="card-footer">
+          <span class="drag-hint">100 % autonome • Aucun réglage Safari requis</span>
+          <button class="copy-btn" type="button" data-copy="bmDownload">Copier le code</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="steps">
+      <h2>Installation rapide dans Safari</h2>
+      <ol>
+        <li>Dans Safari, affichez la barre des favoris : <strong>Présentation → Afficher la barre des favoris</strong> (<kbd>⇧</kbd><kbd>⌘</kbd><kbd>B</kbd>).</li>
+        <li>Faites glisser le bouton <strong>« → HTML → PDF »</strong> (et/ou <strong>« Télécharger HTML complet »</strong>) vers la barre des favoris.</li>
+        <li>Pour utiliser la conversion directe (<strong>« → HTML → PDF »</strong>), activez une seule fois la capture JavaScript dans Safari :
+          <br><strong>Safari → Réglages → Avancées</strong> → cochez <em>« Afficher les fonctionnalités pour les développeurs web »</em>,
+          puis menu <strong>Développement → Autoriser JavaScript à partir d’Apple Events</strong>.
+        </li>
+        <li>Sur n’importe quelle page ou présentation HTML, cliquez simplement sur le favori dans la barre !</li>
+      </ol>
+    </section>
+
+    <div class="tip">
+      <strong>Astuce :</strong> si une page bloque les requêtes externes ou si vous préférez ne pas activer les Apple Events dans Safari,
+      utilisez le second signet <strong>« Télécharger HTML complet »</strong>, puis glissez le fichier <code>.html</code> téléchargé dans <code>HTML2PDF.app</code>.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var target = document.getElementById(btn.getAttribute("data-copy"));
+          if (!target) return;
+          var code = target.getAttribute("href");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(function () {
+              var old = btn.textContent;
+              btn.textContent = "Copié !";
+              setTimeout(function () { btn.textContent = old; }, 1600);
+            });
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

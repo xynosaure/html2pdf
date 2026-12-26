@@ -1,0 +1,11 @@
+# macOS & Xcode
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserdatad
+build/
+
+# Compiled macOS bundles & locally generated artifacts
+*.app/
+SafariExtension/XcodeProject/
+QuickAction/Convertir HTML en PDF.workflow/
